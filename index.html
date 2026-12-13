@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pakistan Weather</title>
+
+  <!-- Tab icon (built in, so no separate file is needed) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23047857'/%3E%3Ccircle cx='24' cy='22' r='9' fill='%23facc15'/%3E%3Cpath d='M18 52h26a8 8 0 0 0 1-15.9A11 11 0 0 0 23.6 33 7.5 7.5 0 0 0 18 52z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#047857" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    /* Floating background glows */
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -20px) scale(1.08); }
+    }
+    .glow { animation: float 12s ease-in-out infinite; }
+    .glow-2 { animation-duration: 16s; animation-direction: reverse; }
+
+    /* Gentle bobbing for the header icon */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .bob { animation: bob 3s ease-in-out infinite; }
+
+    /* Card entrance */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+    .rise { animation: rise 0.5s ease-out both; }
+
+    /* Gradient text for the title */
+    .title-gradient {
+      background: linear-gradient(90deg, #ffffff, #d1fae5, #bae6fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 2px solid rgb(255 255 255 / 35%);
+      border-top-color: #fff;
+      border-radius: 9999px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glow, .bob, .rise, .spinner { animation: none; }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen overflow-x-hidden bg-linear-to-br from-emerald-700 via-teal-600 to-sky-700 text-white flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Background glows -->
+  <div class="glow pointer-events-none fixed -top-32 -left-32 h-96 w-96 rounded-full bg-emerald-300/30 blur-3xl"></div>
+  <div class="glow glow-2 pointer-events-none fixed -bottom-32 -right-32 h-96 w-96 rounded-full bg-sky-300/30 blur-3xl"></div>
+
+  <main class="relative w-full max-w-md space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col items-center gap-3 text-center">
+      <div class="bob flex h-20 w-20 items-center justify-center rounded-3xl bg-white/20 shadow-2xl ring-1 ring-white/30 backdrop-blur-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-12 w-12 drop-shadow-lg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="3.8" fill="#fde047" stroke="#fde047" />
+          <line x1="8.5" y1="1.5" x2="8.5" y2="2.8" />
+          <line x1="1.5" y1="8.5" x2="2.8" y2="8.5" />
+          <line x1="3.5" y1="3.5" x2="4.4" y2="4.4" />
+          <line x1="13.5" y1="3.5" x2="12.6" y2="4.4" />
+          <path d="M8 20h10.5a3.8 3.8 0 0 0 .4-7.58A5.2 5.2 0 0 0 8.6 11.3 3.6 3.6 0 0 0 8 20z" fill="rgba(255,255,255,0.95)" stroke="white" />
+        </svg>
+      </div>
+      <h1 class="title-gradient text-4xl font-extrabold tracking-tight">Pakistan Weather</h1>
+      <p class="text-sm font-medium text-white/80">Live weather for any city, right now</p>
+    </header>
+
+    <!-- Search -->
+    <form id="searchForm" class="flex items-center gap-2 rounded-2xl bg-white/15 p-1.5 shadow-lg ring-1 ring-white/25 backdrop-blur-xl">
+      <div class="flex flex-1 items-center gap-2 pl-3">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="cityInput"
+          type="text"
+          placeholder="Search a city, e.g. Lahore"
+          required
+          maxlength="60"
+          autocomplete="off"
+          class="w-full bg-transparent py-2.5 text-base outline-none placeholder:text-white/60"
+        />
+      </div>
+      <button
+        type="submit"
+        class="rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-teal-700 shadow transition hover:bg-emerald-50 hover:shadow-md active:scale-95"
+      >
+        Search
+      </button>
+    </form>
+
+    <!-- Recent cities -->
+    <div id="recent" class="flex flex-wrap justify-center gap-2"></div>
+
+    <!-- Status -->
+    <div id="loading" class="hidden flex items-center justify-center gap-3 text-sm font-medium">
+      <span class="spinner"></span>
+      <span>Fetching the latest weather...</span>
+    </div>
+    <p id="error" class="hidden rounded-2xl border border-red-300/40 bg-red-500/70 px-4 py-3 text-center text-sm font-medium shadow-lg"></p>
+
+    <!-- Weather card -->
+    <section id="card" class="rise hidden rounded-3xl bg-white/15 p-6 shadow-2xl ring-1 ring-white/25 backdrop-blur-xl sm:p-7">
+
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h2 id="city" class="truncate text-2xl font-bold"></h2>
+          <p id="place" class="text-sm text-white/80"></p>
+          <p id="localtime" class="mt-1 text-xs text-white/65"></p>
+        </div>
+        <img id="icon" alt="" class="-mt-2 h-20 w-20 shrink-0 drop-shadow-xl" />
+      </div>
+
+      <div class="mt-4 flex items-end justify-between gap-4">
+        <p id="temp" class="text-7xl font-black leading-none tracking-tighter"></p>
+        <p id="condition" class="pb-1 text-right text-lg font-medium text-white/90"></p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-3 gap-3 text-center">
+        <div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-5 w-5 text-orange-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 4a2 2 0 0 0-4 0v10.54a4 4 0 1 0 4 0z" />
+          </svg>
+          <p class="mt-1 text-[11px] uppercase tracking-wide text-white/65">Feels like</p>
+          <p id="feels" class="font-semibold"></p>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-5 w-5 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.7S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.3-7-12.3z" />
+          </svg>
+          <p class="mt-1 text-[11px] uppercase tracking-wide text-white/65">Humidity</p>
+          <p id="humidity" class="font-semibold"></p>
+        </div>
+        <div class="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-5 w-5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.6 4.6A2 2 0 1 1 11 8H2m10.6 11.4a2 2 0 1 0 1.4 3.4H2m15.7-10.5A2.5 2.5 0 1 1 19.5 12H2" />
+          </svg>
+          <p class="mt-1 text-[11px] uppercase tracking-wide text-white/65">Wind</p>
+          <p id="wind" class="font-semibold"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-white/70">
+        <span id="updated"></span>
+        <button id="refresh" type="button" class="rounded-lg bg-white/20 px-3 py-1.5 font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/30 active:scale-95">
+          Refresh
+        </button>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-white/55">
+      Made for Pakistan · Data from the weather API
+    </footer>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
