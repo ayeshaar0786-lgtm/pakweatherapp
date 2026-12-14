@@ -35,6 +35,9 @@ export function normalize(data) {
     region: loc.region ?? "",
     country: loc.country ?? "",
     localtime: loc.localtime ?? "",
+    lat: loc.lat,
+    lon: loc.lon,
+    isDay: cur.is_day === 1,
     temp: cur.temp_c,
     feelsLike: cur.feelslike_c,
     condition: cur.condition?.text ?? "",
@@ -42,5 +45,9 @@ export function normalize(data) {
     humidity: cur.humidity,
     wind: cur.wind_kph,
     windDir: cur.wind_dir ?? "",
+    uv: cur.uv,
+    visibility: cur.vis_km,
+    pressure: cur.pressure_mb,
+    cloud: cur.cloud,
   };
 }
